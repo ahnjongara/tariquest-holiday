@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TariQuest Holiday — your first week on Tari</title>
+<meta name="description" content="A free 7-step onboarding quest for new Tari (XTM) users. No account, no tracking, progress stays on your device.">
+<style>
+:root{--bg:#0d0a1a;--card:#1a1430;--ink:#f4f1ff;--mut:#b9b0d8;--acc:#ffb347;--acc2:#7c5cff;--ok:#3ddc97}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#35256e,var(--bg));color:var(--ink)}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(30px,6vw,52px);margin:18px 0 6px;line-height:1.05}
+h1 .x{color:var(--acc)}.sub{color:var(--mut);font-size:18px;max-width:640px}
+button{background:var(--card);color:var(--ink);border:1px solid #3a2f63;border-radius:999px;padding:9px 16px;cursor:pointer;font-size:15px}
+button:hover{border-color:var(--acc)}button.primary{background:var(--acc);color:#241300;border-color:var(--acc);font-weight:700}
+.bar{height:14px;background:#241b45;border-radius:99px;overflow:hidden;margin:22px 0 6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .4s}
+.meta{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:22px}
+.quest{background:var(--card);border:1px solid #2c2350;border-radius:18px;padding:18px}
+.quest.done{border-color:var(--ok)}
+.quest h3{margin:0 0 8px;font-size:18px}.quest p{color:var(--mut);margin:0 0 14px;line-height:1.45}
+.quest a{color:var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+section{margin-top:34px;background:var(--card);border:1px solid #2c2350;border-radius:18px;padding:20px}
+input{background:#0d0a1a;color:var(--ink);border:1px solid #3a2f63;border-radius:10px;padding:10px 12px;font-size:15px;min-width:200px}
+.warn{border-left:4px solid var(--acc);padding:10px 14px;color:var(--mut);background:#221a3f;border-radius:8px}
+footer{color:var(--mut);margin-top:36px;font-size:14px;line-height:1.6}
+canvas{max-width:100%;border-radius:14px;margin-top:14px;display:none}
+</style></head><body><div class="wrap">
+<header><strong>🎄 TariQuest Holiday</strong><div class="row">
+<button id="lang-en">English</button><button id="lang-id">Bahasa Indonesia</button></div></header>
+<h1 id="title"></h1><p class="sub" id="subtitle"></p>
+<div class="bar"><i id="fill"></i></div><div class="meta" id="progress"></div>
+<div class="grid" id="quests"></div>
+
+<section><h2 id="share-h"></h2><p class="meta" id="share-p"></p>
+<div class="row"><input id="name" maxlength="24" placeholder="Your name / nickname">
+<button class="primary" id="card-btn"></button><button id="copy-btn"></button></div>
+<canvas id="card" width="1200" height="630"></canvas>
+<p class="meta" id="copied"></p></section>
+
+<section><h2 id="invite-h"></h2><p class="meta" id="invite-p"></p>
+<div class="row"><input id="ref" maxlength="24" placeholder="yourname">
+<button id="invite-btn"></button></div><p class="meta" id="invite-out"></p></section>
+
+<section><div class="warn" id="warn"></div></section>
+<footer id="foot"></footer>
+</div>
+<script>
+const T={
+en:{title:'Your first week on <span class="x">Tari</span>, one quest a day.',
+sub:'Tari (XTM) is a privacy-focused network you can mine and use. This free quest walks a brand-new user from zero to a backed-up wallet and their first community post — in about ten minutes a day. No account, no tracking: progress lives only on this device.',
+done:'quests done',shareH:'Share your progress card',shareP:'Generate a holiday card with your score and post it anywhere. Sharing is how new users find Tari.',
+card:'Make my card',copy:'Copy announcement text',copied:'Copied. Paste it with your card image.',
+inviteH:'Invite a friend',inviteP:'Make your own invite link. When a friend opens it, the quest greets them from you.',
+invite:'Make invite link',warn:'Safety first: never type your seed phrase into any website — including this one. TariQuest never asks for it, your keys, or any payment.',
+foot:'Built for the Tari Holiday Builder Contest. Official links: <a href="https://www.tari.com/">tari.com</a> · <a href="https://community.tari.com/">community.tari.com</a>. Metrics are honest: this page has no analytics and starts at 0 users.',
+greet:r=>`👋 ${r} invited you to start TariQuest. Finish the 7 quests and invite the next friend!`,
+announce:(n,s)=>`I finished ${s}/7 quests on TariQuest Holiday 🎄 — a free first-week onboarding quest for Tari (XTM). No account, no tracking. Try it and invite a friend: `,
+quests:[
+['Day 1 — Get the wallet','Install Tari Universe (desktop mining + wallet) or the Tari mobile wallet from the official site.','https://www.tari.com/','tari.com'],
+['Day 2 — Back up your seed','Write your 24-word recovery phrase on paper, offline. Never screenshot it, never type it into a website.','',''],
+['Day 3 — Find your XTM address','Open your wallet and copy your Tari payment address. That long address starting with 12… is how people pay you.','',''],
+['Day 4 — Learn why privacy','Read how Tari keeps transactions private by default, and what XTM is used for.','https://www.tari.com/','Learn on tari.com'],
+['Day 5 — Try mining','Tari Universe can mine XTM with spare computer power. Start it, watch it sync, see your first shares.','',''],
+['Day 6 — Join the community','Say hello on the Tari community forum. Ask one question or answer one.','https://community.tari.com/','community.tari.com'],
+['Day 7 — Invite one friend','Use the invite link below and send it to one person. Growing Tari is a team sport.','','']]},
+id:{title:'Minggu pertamamu di <span class="x">Tari</span>, satu quest sehari.',
+sub:'Tari (XTM) adalah jaringan fokus privasi yang bisa kamu mining dan pakai. Quest gratis ini memandu pengguna baru dari nol sampai wallet ter-backup dan postingan komunitas pertama — sekitar sepuluh menit sehari. Tanpa akun, tanpa tracking: progres hanya di perangkat ini.',
+done:'quest selesai',shareH:'Bagikan kartu progresmu',shareP:'Buat kartu liburan dengan skormu dan posting di mana saja. Berbagi adalah cara pengguna baru menemukan Tari.',
+card:'Buat kartuku',copy:'Salin teks pengumuman',copied:'Tersalin. Tempel bersama gambar kartumu.',
+inviteH:'Ajak teman',inviteP:'Buat link undanganmu sendiri. Saat teman membukanya, quest menyapa mereka darimu.',
+invite:'Buat link undangan',warn:'Keamanan dulu: jangan pernah ketik seed phrase di website mana pun — termasuk ini. TariQuest tidak pernah meminta seed, kunci, atau pembayaran.',
+foot:'Dibuat untuk Tari Holiday Builder Contest. Link resmi: <a href="https://www.tari.com/">tari.com</a> · <a href="https://community.tari.com/">community.tari.com</a>. Metrik jujur: halaman ini tanpa analytics dan mulai dari 0 pengguna.',
+greet:r=>`👋 ${r} mengajakmu mulai TariQuest. Selesaikan 7 quest dan ajak teman berikutnya!`,
+announce:(n,s)=>`Aku menyelesaikan ${s}/7 quest di TariQuest Holiday 🎄 — quest onboarding minggu pertama gratis untuk Tari (XTM). Tanpa akun, tanpa tracking. Coba dan ajak teman: `,
+quests:[
+['Hari 1 — Ambil wallet','Install Tari Universe (mining desktop + wallet) atau wallet mobile Tari dari situs resmi.','https://www.tari.com/','tari.com'],
+['Hari 2 — Backup seed','Tulis 24 kata recovery phrase di kertas, offline. Jangan screenshot, jangan ketik di website.','',''],
+['Hari 3 — Temukan alamat XTM','Buka wallet dan salin alamat pembayaran Tari kamu. Alamat panjang berawalan 12… itu cara orang membayar kamu.','',''],
+['Hari 4 — Pelajari privasi','Baca bagaimana Tari menjaga transaksi tetap privat secara default, dan untuk apa XTM dipakai.','https://www.tari.com/','Belajar di tari.com'],
+['Hari 5 — Coba mining','Tari Universe bisa mining XTM dengan tenaga komputer sisa. Jalankan, lihat sinkronisasi dan share pertamamu.','',''],
+['Hari 6 — Gabung komunitas','Sapa di forum komunitas Tari. Tanyakan satu hal atau jawab satu pertanyaan.','https://community.tari.com/','community.tari.com'],
+['Hari 7 — Ajak satu teman','Pakai link undangan di bawah dan kirim ke satu orang. Membesarkan Tari itu kerja tim.','','']]}
+};
+let lang=localStorage.getItem('tq-lang')||'en';
+let done=JSON.parse(localStorage.getItem('tq-done')||'[]');
+const $=id=>document.getElementById(id);
+function render(){const t=T[lang];document.documentElement.lang=lang;
+$('title').innerHTML=t.title;$('subtitle').textContent=t.sub;
+$('share-h').textContent=t.shareH;$('share-p').textContent=t.shareP;
+$('card-btn').textContent=t.card;$('copy-btn').textContent=t.copy;
+$('invite-h').textContent=t.inviteH;$('invite-p').textContent=t.inviteP;
+$('invite-btn').textContent=t.invite;$('warn').textContent=t.warn;$('foot').innerHTML=t.foot;
+const q=$('quests');q.innerHTML='';
+t.quests.forEach((x,i)=>{const d=document.createElement('div');d.className='quest'+(done.includes(i)?' done':'');
+d.innerHTML=`<h3>${done.includes(i)?'✅':'⬜'} ${x[0]}</h3><p>${x[1]} ${x[2]?`<a href="${x[2]}" target="_blank" rel="noopener">${x[3]}</a>`:''}</p>`;
+const b=document.createElement('button');b.textContent=done.includes(i)?'Undo':'Done ✓';
+b.onclick=()=>{done=done.includes(i)?done.filter(v=>v!==i):[...done,i];localStorage.setItem('tq-done',JSON.stringify(done));render()};
+d.appendChild(b);q.appendChild(d)});
+$('fill').style.width=(done.length/7*100)+'%';
+$('progress').textContent=`${done.length}/7 ${t.done}`;
+const ref=new URLSearchParams(location.search).get('ref');
+if(ref&&!sessionStorage.getItem('tq-greeted')){sessionStorage.setItem('tq-greeted','1');alert(t.greet(ref.slice(0,24)))}}
+$('lang-en').onclick=()=>{lang='en';localStorage.setItem('tq-lang',lang);render()};
+$('lang-id').onclick=()=>{lang='id';localStorage.setItem('tq-lang',lang);render()};
+$('card-btn').onclick=()=>{const c=$('card'),x=c.getContext('2d');c.style.display='block';
+const g=x.createLinearGradient(0,0,1200,630);g.addColorStop(0,'#1a1430');g.addColorStop(1,'#35256e');
+x.fillStyle=g;x.fillRect(0,0,1200,630);x.fillStyle='#ffb347';x.font='bold 64px system-ui';
+x.fillText('🎄 TariQuest Holiday',70,130);x.fillStyle='#f4f1ff';x.font='bold 110px system-ui';
+x.fillText(done.length+' / 7',70,300);x.font='40px system-ui';x.fillStyle='#b9b0d8';
+x.fillText(($('name').value||'A new Tari user')+' — first week on Tari (XTM)',70,390);
+x.fillText('Free onboarding quest · no account · no tracking',70,460);
+x.fillStyle='#ffb347';x.font='bold 36px system-ui';x.fillText(location.host+location.pathname,70,550);
+const a=document.createElement('a');a.download='tariquest-card.png';a.href=c.toDataURL('image/png');a.click()};
+$('copy-btn').onclick=async()=>{await navigator.clipboard.writeText(T[lang].announce($('name').value,done.length)+location.href.split('?')[0]);$('copied').textContent=T[lang].copied};
+$('invite-btn').onclick=()=>{const r=($('ref').value||'friend').replace(/[^\w-]/g,'').slice(0,24);
+$('invite-out').textContent=location.href.split('?')[0]+'?ref='+encodeURIComponent(r)};
+render();
+</script></body></html>
